@@ -1,4 +1,5 @@
 from django.db import models
+from django.db.models.functions import Lower
 
 class Categorie(models.Model):
     nom = models.CharField(max_length=100, unique=True)
@@ -13,14 +14,25 @@ class Categorie(models.Model):
 
 
 class Ingredient(models.Model):
-    nom = models.CharField(max_length=100, unique=True)
+    nom = models.CharField(max_length=100)
 
     class Meta:
         ordering = ['nom']
+        constraints = [
+            models.UniqueConstraint(
+                Lower('nom'),
+                name='ingredient_nom_unique_insensible_casse',
+                violation_error_message="Cet ingrédient existe déjà.",
+            )
+        ]
+
+    def save(self, *args, **kwargs):
+        self.nom = self.nom.strip().capitalize()
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return self.nom
-
+    
 class Recette(models.Model):
     DIFFICULTES = [
         ('facile', 'Facile'),
