@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ recette.titre }}{% endblock %}
+
+{% block content %}
+<a href="{% url 'recipes:recipe_list' %}" class="text-decoration-none">← Retour aux recettes</a>
+
+<div class="row mt-3">
+    <div class="col-lg-8">
+        <span class="badge bg-secondary mb-2">{{ recette.categorie }}</span>
+        <h1>{{ recette.titre }}</h1>
+        <p class="lead text-muted">{{ recette.description }}</p>
+
+        <div class="d-flex gap-4 my-4 text-muted">
+            <div>⏱ Préparation : <strong>{{ recette.temps_preparation }} min</strong></div>
+            <div>🔥 Cuisson : <strong>{{ recette.temps_cuisson }} min</strong></div>
+            <div>👤 <strong>{{ recette.nb_personnes }}</strong> pers.</div>
+            <div>📊 {{ recette.get_difficulte_display }}</div>
+        </div>
+
+        <h2 class="h4 mt-4">Préparation</h2>
+        <ol class="list-group list-group-numbered">
+            {% for etape in recette.etapes.all %}
+                <li class="list-group-item">{{ etape.description }}</li>
+            {% endfor %}
+        </ol>
+    </div>
+
+    <div class="col-lg-4">
+        {% if recette.photo %}
+            <img src="{{ recette.photo.url }}" alt="{{ recette.titre }}"
+                 class="img-fluid rounded mb-4">
+        {% endif %}
+
+        <div class="card shadow-sm">
+            <div class="card-header fw-bold">Ingrédients</div>
+            <ul class="list-group list-group-flush">
+                {% for ligne in recette.lignes_ingredients.all %}
+                    <li class="list-group-item">
+                        {{ ligne.quantite|floatformat:"-2" }} {{ ligne.get_unite_display }}
+                        {{ ligne.ingredient.nom }}
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}
