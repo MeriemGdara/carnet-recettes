@@ -1,21 +1,57 @@
+from django.db.models import Q
 from django.views.generic import DetailView, ListView
 
-from .models import Recette
+from .models import Categorie, Recette
+
+from django.db.models import Q
+from django.views.generic import DetailView, ListView
+
+from .models import Categorie, Recette
 
 
 class RecetteListView(ListView):
     model = Recette
     template_name = 'recipes/recipe_list.html'
     context_object_name = 'recettes'
-    paginate_by = 10
+    paginate_by = 9
 
     def get_queryset(self):
-        return (
+        queryset = (
             Recette.objects
             .filter(publiee=True)
             .select_related('categorie')
         )
 
+        q = self.request.GET.get('q', '').strip()
+        categorie = self.request.GET.get('categorie', '')
+        difficulte = self.request.GET.get('difficulte', '')
+
+        if q:
+            queryset = queryset.filter(
+                Q(titre__icontains=q) | Q(ingredients__nom__icontains=q)
+            ).distinct()
+
+        if categorie.isdigit():
+            queryset = queryset.filter(categorie_id=categorie)
+
+        if difficulte in dict(Recette.DIFFICULTES):
+            queryset = queryset.filter(difficulte=difficulte)
+
+        return queryset
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['categories'] = Categorie.objects.all()
+        context['difficultes'] = Recette.DIFFICULTES
+        context['q'] = self.request.GET.get('q', '')
+        context['categorie_active'] = self.request.GET.get('categorie', '')
+        context['difficulte_active'] = self.request.GET.get('difficulte', '')
+
+        # Paramètres de recherche sans "page", pour la pagination
+        params = self.request.GET.copy()
+        params.pop('page', None)
+        context['query_string'] = params.urlencode()
+        return context
 
 class RecetteDetailView(DetailView):
     model = Recette

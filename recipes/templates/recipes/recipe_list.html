@@ -2,7 +2,44 @@
 {% block content %}
 
 <h1 class="mb-4">Nos recettes</h1>
+<form method="get" class="row g-2 mb-4">
+    <div class="col-md-5">
+        <input type="text" name="q" value="{{ q }}" class="form-control"
+               placeholder="Rechercher par nom ou ingrédient...">
+    </div>
+    <div class="col-md-3">
+        <select name="categorie" class="form-select">
+            <option value="">Toutes les catégories</option>
+            {% for cat in categories %}
+                <option value="{{ cat.pk }}"
+                    {% if categorie_active == cat.pk|stringformat:"s" %}selected{% endif %}>
+                    {{ cat.nom }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-2">
+        <select name="difficulte" class="form-select">
+            <option value="">Difficulté</option>
+            {% for valeur, libelle in difficultes %}
+                <option value="{{ valeur }}"
+                    {% if difficulte_active == valeur %}selected{% endif %}>
+                    {{ libelle }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-2 d-grid">
+        <button type="submit" class="btn btn-dark">Filtrer</button>
+    </div>
+</form>
 
+{% if q or categorie_active or difficulte_active %}
+    <p class="text-muted">
+        {{ page_obj.paginator.count }} résultat{{ page_obj.paginator.count|pluralize }}
+        · <a href="{% url 'recipes:recipe_list' %}">Réinitialiser</a>
+    </p>
+{% endif %}
 <div class="row">
   {% for recette in recettes %}
   <div class="col-md-4 mb-4">
