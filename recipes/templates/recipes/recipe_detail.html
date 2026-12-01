@@ -1,4 +1,4 @@
-{% extends 'base.html' %} {% block title %}{{ recette.titre }}{% endblock %} 
+{% extends 'base.html' %} {% block title %}{{ recette.titre }}{% endblock %}
 {%block content %}
 <a href="{% url 'recipes:recipe_list' %}" class="text-decoration-none"
   >← Retour aux recettes</a
@@ -8,6 +8,31 @@
   <div class="col-lg-8">
     <span class="badge bg-secondary mb-2">{{ recette.categorie }}</span>
     <h1>{{ recette.titre }}</h1>
+    {% if user.is_authenticated %}
+    <form
+      method="post"
+      action="{% url 'community:favorite_toggle' recette.pk %}"
+      class="mb-3"
+    >
+      {% csrf_token %}
+      <button
+        type="submit"
+        class="btn btn-sm {% if est_favori %}btn-danger{% else %}btn-outline-danger{% endif %}"
+      >
+        {% if est_favori %}♥ Retirer des favoris{% else %}♡ Ajouter aux
+        favoris{% endif %}
+      </button>
+    </form>
+    {% else %}
+    <p class="mb-3">
+      <a
+        href="{% url 'accounts:login' %}?next={{ request.path }}"
+        class="btn btn-sm btn-outline-danger"
+      >
+        ♡ Se connecter pour ajouter aux favoris
+      </a>
+    </p>
+    {% endif %}
     <p class="lead text-muted">{{ recette.description }}</p>
 
     <div class="d-flex gap-4 my-4 text-muted">
@@ -25,7 +50,7 @@
       <li class="list-group-item">{{ etape.description }}</li>
       {% endfor %}
     </ol>
-    
+
     <h2 class="h4 mt-5">Commentaires ({{ commentaires|length }})</h2>
 
     {% if user.is_authenticated %}

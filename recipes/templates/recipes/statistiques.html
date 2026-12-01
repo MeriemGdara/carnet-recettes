@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+
+{% block title %}Statistiques{% endblock %}
+
+{% block content %}
+<h1 class="mb-4">📊 Statistiques</h1>
+
+<div class="row mb-4">
+    {% for label, valeur in totaux %}
+    <div class="col-6 col-md-3 mb-3">
+        <div class="card text-center shadow-sm">
+            <div class="card-body">
+                <div class="display-6 fw-bold">{{ valeur }}</div>
+                <div class="text-muted small">{{ label }}</div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="row">
+    <div class="col-md-4 mb-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header fw-bold">♥ Les plus mises en favoris</div>
+            <ul class="list-group list-group-flush">
+                {% for r in top_favoris %}
+                <li class="list-group-item d-flex justify-content-between">
+                    <a href="{% url 'recipes:recipe_detail' r.pk %}">{{ r.titre }}</a>
+                    <span class="badge bg-danger">{{ r.nb_favoris }}</span>
+                </li>
+                {% empty %}
+                <li class="list-group-item text-muted">Aucune donnée.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+
+    <div class="col-md-4 mb-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header fw-bold">💬 Les plus commentées</div>
+            <ul class="list-group list-group-flush">
+                {% for r in top_commentees %}
+                <li class="list-group-item d-flex justify-content-between">
+                    <a href="{% url 'recipes:recipe_detail' r.pk %}">{{ r.titre }}</a>
+                    <span class="badge bg-dark">{{ r.nb_commentaires }}</span>
+                </li>
+                {% empty %}
+                <li class="list-group-item text-muted">Aucune donnée.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+
+    <div class="col-md-4 mb-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header fw-bold">🗂 Recettes par catégorie</div>
+            <ul class="list-group list-group-flush">
+                {% for c in categories %}
+                <li class="list-group-item d-flex justify-content-between">
+                    {{ c.nom }}
+                    <span class="badge bg-secondary">{{ c.nb_recettes }}</span>
+                </li>
+                {% empty %}
+                <li class="list-group-item text-muted">Aucune catégorie.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

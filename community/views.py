@@ -54,3 +54,37 @@ class CommentaireDeleteView(ProprietaireRequisMixin, DeleteView):
     def get_success_url(self):
         messages.success(self.request, "Commentaire supprimé.")
         return reverse('recipes:recipe_detail', kwargs={'pk': self.object.recette_id})
+
+
+# ---------- Favoris ----------
+
+@login_required
+@require_POST
+def basculer_favori(request, recette_pk):
+    recette = get_object_or_404(Recette, pk=recette_pk, publiee=True)
+    favori, cree = Favori.objects.get_or_create(
+        utilisateur=request.user, recette=recette
+    )
+    if cree:
+        messages.success(request, "Recette ajoutée à vos favoris.")
+    else:
+        favori.delete()
+        messages.info(request, "Recette retirée de vos favoris.")
+
+    suivant = request.POST.get('next', '')
+    if suivant.startswith('/'):
+        return redirect(suivant)
+    return redirect('recipes:recipe_detail', pk=recette.pk)
+
+
+class MesFavorisView(LoginRequiredMixin, ListView):
+    template_name = 'community/mes_favoris.html'
+    context_object_name = 'favoris'
+    paginate_by = 9
+
+    def get_queryset(self):
+        return (
+            Favori.objects
+            .filter(utilisateur=self.request.user, recette__publiee=True)
+            .select_related('recette', 'recette__categorie')
+        )

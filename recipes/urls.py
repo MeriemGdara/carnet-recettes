@@ -7,5 +7,5 @@ app_name = 'recipes'
 urlpatterns = [
     path('', views.RecetteListView.as_view(), name='recipe_list'),
     path('recettes/<int:pk>/', views.RecetteDetailView.as_view(), name='recipe_detail'),
-
+    path('statistiques/', views.StatistiquesView.as_view(), name='stats'),
 ]

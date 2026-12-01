@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block title %}Mes favoris{% endblock %}
+
+{% block content %}
+<h1 class="mb-4">♥ Mes favoris</h1>
+
+<div class="row">
+    {% for favori in favoris %}
+    {% with recette=favori.recette %}
+    <div class="col-md-4 mb-4">
+        <div class="card h-100 shadow-sm">
+            {% if recette.photo %}
+                <img src="{{ recette.photo.url }}" class="card-img-top" alt="{{ recette.titre }}"
+                     style="height: 200px; object-fit: cover;">
+            {% endif %}
+            <div class="card-body">
+                <span class="badge bg-secondary mb-2">{{ recette.categorie }}</span>
+                <h5 class="card-title">
+                    <a href="{% url 'recipes:recipe_detail' recette.pk %}"
+                       class="text-decoration-none text-dark stretched-link">{{ recette.titre }}</a>
+                </h5>
+                <p class="card-text text-muted">{{ recette.description|truncatewords:20 }}</p>
+            </div>
+            <div class="card-footer bg-white d-flex justify-content-between align-items-center"
+                 style="position: relative; z-index: 2;">
+                <small class="text-muted">⏱ {{ recette.temps_total }} min</small>
+                <form method="post" action="{% url 'community:favorite_toggle' recette.pk %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.path }}">
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Retirer</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% endwith %}
+    {% empty %}
+        <p class="text-muted">Vous n'avez aucun favori pour le moment.</p>
+    {% endfor %}
+</div>
+
+{% include 'partials/pagination.html' %}
+{% endblock %}

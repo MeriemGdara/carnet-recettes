@@ -1,8 +1,10 @@
-from django.db.models import Q
-from django.views.generic import DetailView, ListView
+from django.contrib.auth import get_user_model
+from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
+from django.db.models import Count, Q
+from django.views.generic import DetailView, ListView, TemplateView
 
 from community.forms import CommentaireForm
-from community.models import Favori
+from community.models import Commentaire, Favori
 
 from .models import Categorie, Recette
 
@@ -78,3 +80,41 @@ class RecetteDetailView(DetailView):
             ).exists()
         )
         return context
+
+class StatistiquesView(LoginRequiredMixin, UserPassesTestMixin, TemplateView):
+    template_name = 'recipes/statistiques.html'
+
+    def test_func(self):
+        return self.request.user.is_staff
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        recettes = Recette.objects.filter(publiee=True)
+
+        context['top_favoris'] = (
+            recettes
+            .annotate(nb_favoris=Count('favoris'))
+            .filter(nb_favoris__gt=0)
+            .order_by('-nb_favoris')[:5]
+        )
+        context['top_commentees'] = (
+            recettes
+            .annotate(nb_commentaires=Count(
+                'commentaires', filter=Q(commentaires__visible=True)
+            ))
+            .filter(nb_commentaires__gt=0)
+            .order_by('-nb_commentaires')[:5]
+        )
+        context['categories'] = (
+            Categorie.objects
+            .annotate(nb_recettes=Count('recettes'))
+            .order_by('-nb_recettes')
+        )
+        context['totaux'] = [
+            ('Recettes publiées', recettes.count()),
+            ('Utilisateurs', get_user_model().objects.count()),
+            ('Commentaires', Commentaire.objects.filter(visible=True).count()),
+            ('Favoris', Favori.objects.count()),
+        ]
+        return context
+    
