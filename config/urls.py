@@ -3,6 +3,10 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
 
+admin.site.site_header = "Carnet de Recettes : Administration"
+admin.site.site_title = "Carnet de Recettes"
+admin.site.index_title = "Gestion du catalogue" 
+
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('comptes/', include('accounts.urls')),
