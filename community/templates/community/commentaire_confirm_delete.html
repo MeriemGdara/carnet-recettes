@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+
+{% block title %}Supprimer le commentaire{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <h1 class="h3 mb-3">Supprimer ce commentaire ?</h1>
+        <blockquote class="border-start ps-3 text-muted">{{ object.contenu }}</blockquote>
+        <form method="post">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">Oui, supprimer</button>
+            <a href="{% url 'recipes:recipe_detail' object.recette_id %}" class="btn btn-link">Annuler</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

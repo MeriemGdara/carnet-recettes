@@ -1,13 +1,10 @@
 from django.db.models import Q
 from django.views.generic import DetailView, ListView
 
-from .models import Categorie, Recette
-
-from django.db.models import Q
-from django.views.generic import DetailView, ListView
+from community.forms import CommentaireForm
+from community.models import Favori
 
 from .models import Categorie, Recette
-
 
 class RecetteListView(ListView):
     model = Recette
@@ -65,3 +62,19 @@ class RecetteDetailView(DetailView):
             .select_related('categorie')
             .prefetch_related('lignes_ingredients__ingredient', 'etapes')
         )
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['commentaires'] = (
+            self.object.commentaires
+            .filter(visible=True)
+            .select_related('utilisateur')
+        )
+        context['comment_form'] = CommentaireForm()
+        context['est_favori'] = (
+            self.request.user.is_authenticated
+            and Favori.objects.filter(
+                utilisateur=self.request.user, recette=self.object
+            ).exists()
+        )
+        return context
