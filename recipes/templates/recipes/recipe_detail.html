@@ -1,124 +1,274 @@
-{% extends 'base.html' %} {% block title %}{{ recette.titre }}{% endblock %}
-{%block content %}
-<a href="{% url 'recipes:recipe_list' %}" class="text-decoration-none"
-  >← Retour aux recettes</a
->
 
-<div class="row mt-3">
-  <div class="col-lg-8">
-    <span class="badge bg-secondary mb-2">{{ recette.categorie }}</span>
-    <h1>{{ recette.titre }}</h1>
-    {% if user.is_authenticated %}
-    <form
-      method="post"
-      action="{% url 'community:favorite_toggle' recette.pk %}"
-      class="mb-3"
-    >
-      {% csrf_token %}
-      <button
-        type="submit"
-        class="btn btn-sm {% if est_favori %}btn-danger{% else %}btn-outline-danger{% endif %}"
-      >
-        {% if est_favori %}♥ Retirer des favoris{% else %}♡ Ajouter aux
-        favoris{% endif %}
-      </button>
-    </form>
-    {% else %}
-    <p class="mb-3">
-      <a
-        href="{% url 'accounts:login' %}?next={{ request.path }}"
-        class="btn btn-sm btn-outline-danger"
-      >
-        ♡ Se connecter pour ajouter aux favoris
-      </a>
-    </p>
-    {% endif %}
-    <p class="lead text-muted">{{ recette.description }}</p>
+{% extends 'base.html' %}
 
-    <div class="d-flex gap-4 my-4 text-muted">
-      <div>
-        ⏱ Préparation : <strong>{{ recette.temps_preparation }} min</strong>
-      </div>
-      <div>🔥 Cuisson : <strong>{{ recette.temps_cuisson }} min</strong></div>
-      <div>👤 <strong>{{ recette.nb_personnes }}</strong> pers.</div>
-      <div>📊 {{ recette.get_difficulte_display }}</div>
-    </div>
+{% block title %}{{ recette.titre }} | تحرحيرة{% endblock %}
 
-    <h2 class="h4 mt-4">Préparation</h2>
-    <ol class="list-group list-group-numbered">
-      {% for etape in recette.etapes.all %}
-      <li class="list-group-item">{{ etape.description }}</li>
-      {% endfor %}
-    </ol>
+{% block content %}
+<div class="recipe-detail-page">
 
-    <h2 class="h4 mt-5">Commentaires ({{ commentaires|length }})</h2>
+    <!-- Navigation retour -->
+    <a href="{% url 'recipes:recipe_list' %}" class="recipe-back">
+        <span aria-hidden="true">←</span> Retour aux recettes
+    </a>
 
-    {% if user.is_authenticated %}
-    <form
-      method="post"
-      action="{% url 'community:comment_add' recette.pk %}"
-      class="mb-4"
-    >
-      {% csrf_token %} {{ comment_form.contenu }}
-      <button type="submit" class="btn btn-dark btn-sm mt-2">Publier</button>
-    </form>
-    {% else %}
-    <p class="text-muted">
-      <a href="{% url 'accounts:login' %}?next={{ request.path }}"
-        >Connectez-vous</a
-      >
-      pour laisser un commentaire.
-    </p>
-    {% endif %} {% for commentaire in commentaires %}
-    <div class="card mb-2">
-      <div class="card-body py-2">
-        <div class="d-flex justify-content-between">
-          <strong>{{ commentaire.utilisateur.username }}</strong>
-          <small class="text-muted"
-            >{{ commentaire.date|date:"d/m/Y H:i" }}</small
-          >
-        </div>
-        <p class="mb-1">{{ commentaire.contenu|linebreaksbr }}</p>
+    <!-- En-tête -->
+    <header class="recipe-detail-header">
+        <span class="recipe-category">
+            {{ recette.categorie }}
+        </span>
 
-        {% if commentaire.utilisateur == user %}
-        <a
-          href="{% url 'community:comment_edit' commentaire.pk %}"
-          class="small"
-          >Modifier</a
-        >
-        <a
-          href="{% url 'community:comment_delete' commentaire.pk %}"
-          class="small text-danger ms-2"
-          >Supprimer</a
-        >
+        <h1>{{ recette.titre }}</h1>
+
+        {% if recette.description %}
+            <p class="recipe-description">
+                {{ recette.description }}
+            </p>
         {% endif %}
-      </div>
-    </div>
-    {% empty %}
-    <p class="text-muted">Aucun commentaire pour le moment.</p>
-    {% endfor %}
-  </div>
 
-  <div class="col-lg-4">
-    {% if recette.photo %}
-    <img
-      src="{{ recette.photo.url }}"
-      alt="{{ recette.titre }}"
-      class="img-fluid rounded mb-4"
-    />
-    {% endif %}
+        <!-- Favoris -->
+        <div class="recipe-favorite-action">
+            {% if user.is_authenticated %}
+                <form method="post"
+                      action="{% url 'community:favorite_toggle' recette.pk %}">
+                    {% csrf_token %}
+                    <button type="submit"
+                            class="recipe-favorite-btn {% if est_favori %}is-favorite{% endif %}">
+                        <span aria-hidden="true">
+                            {% if est_favori %}♥{% else %}♡{% endif %}
+                        </span>
+                        {% if est_favori %}
+                            Retirer des favoris
+                        {% else %}
+                            Ajouter aux favoris
+                        {% endif %}
+                    </button>
+                </form>
+            {% else %}
+                <a href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}"
+                   class="recipe-favorite-btn">
+                    ♡ Se connecter pour ajouter aux favoris
+                </a>
+            {% endif %}
+        </div>
+    </header>
 
-    <div class="card shadow-sm">
-      <div class="card-header fw-bold">Ingrédients</div>
-      <ul class="list-group list-group-flush">
-        {% for ligne in recette.lignes_ingredients.all %}
-        <li class="list-group-item">
-          {{ ligne.quantite|floatformat:"-2" }} {{ ligne.get_unite_display }} {{
-          ligne.ingredient.nom }}
-        </li>
-        {% endfor %}
-      </ul>
+    <!-- Informations de la recette -->
+    <div class="recipe-meta">
+        <div class="recipe-meta-item">
+            <span class="recipe-meta-icon" aria-hidden="true">◷</span>
+            <div>
+                <small>Préparation</small>
+                <strong>{{ recette.temps_preparation }} min</strong>
+            </div>
+        </div>
+
+        <div class="recipe-meta-item">
+            <span class="recipe-meta-icon" aria-hidden="true">♨</span>
+            <div>
+                <small>Cuisson</small>
+                <strong>{{ recette.temps_cuisson }} min</strong>
+            </div>
+        </div>
+
+        <div class="recipe-meta-item">
+            <span class="recipe-meta-icon" aria-hidden="true">♧</span>
+            <div>
+                <small>Portions</small>
+                <strong>{{ recette.nb_personnes }} personnes</strong>
+            </div>
+        </div>
+
+        <div class="recipe-meta-item">
+            <span class="recipe-meta-icon" aria-hidden="true">✦</span>
+            <div>
+                <small>Difficulté</small>
+                <strong>{{ recette.get_difficulte_display }}</strong>
+            </div>
+        </div>
     </div>
-  </div>
+
+    <!-- Contenu principal -->
+    <div class="recipe-detail-grid">
+
+        <main class="recipe-main">
+
+            <!-- Photo -->
+            {% if recette.photo %}
+                <figure class="recipe-hero-image">
+                    <img src="{{ recette.photo.url }}"
+                         alt="{{ recette.titre }}"
+                         loading="eager">
+                    <figcaption>
+                        La cuisine tunisienne, un héritage à partager.
+                    </figcaption>
+                </figure>
+            {% endif %}
+
+            <!-- Préparation -->
+            <section class="recipe-section">
+                <div class="recipe-section-heading">
+                    <span class="recipe-section-number">01</span>
+                    <div>
+                        <h2>Préparation</h2>
+                        <p>Suivez les étapes pour réussir votre recette.</p>
+                    </div>
+                </div>
+
+                <ol class="recipe-steps">
+                    {% for etape in recette.etapes.all %}
+                        <li>
+                            <span class="recipe-step-number">
+                                {{ forloop.counter }}
+                            </span>
+                            <div class="recipe-step-content">
+                                {{ etape.description|linebreaksbr }}
+                            </div>
+                        </li>
+                    {% empty %}
+                        <li class="recipe-empty">
+                            Les étapes de préparation ne sont pas encore disponibles.
+                        </li>
+                    {% endfor %}
+                </ol>
+            </section>
+
+            <!-- Commentaires -->
+            <section class="recipe-section recipe-comments">
+                <div class="recipe-section-heading">
+                    <span class="recipe-section-number">02</span>
+                    <div>
+                        <h2>Vos avis</h2>
+                        <p>
+                            {{ commentaires|length }}
+                            commentaire{{ commentaires|length|pluralize }}
+                        </p>
+                    </div>
+                </div>
+
+                {% if user.is_authenticated %}
+                    <form method="post"
+                          action="{% url 'community:comment_add' recette.pk %}"
+                          class="recipe-comment-form">
+                        {% csrf_token %}
+
+                        <label for="{{ comment_form.contenu.id_for_label }}">
+                            Partagez votre expérience
+                        </label>
+
+                        {{ comment_form.contenu }}
+
+                        {% if comment_form.contenu.errors %}
+                            <div class="recipe-form-errors">
+                                {{ comment_form.contenu.errors }}
+                            </div>
+                        {% endif %}
+
+                        <button type="submit" class="recipe-primary-btn">
+                            Publier mon avis
+                            <span aria-hidden="true">←</span>
+                        </button>
+                    </form>
+                {% else %}
+                    <div class="recipe-login-notice">
+                        <p>
+                            Vous avez testé cette recette ?
+                            Connectez-vous pour partager votre avis.
+                        </p>
+                        <a href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}">
+                            Se connecter
+                        </a>
+                    </div>
+                {% endif %}
+
+                <div class="recipe-comment-list">
+                    {% for commentaire in commentaires %}
+                        <article class="recipe-comment">
+                            <div class="recipe-comment-avatar">
+                                {{ commentaire.utilisateur.username|first|upper }}
+                            </div>
+
+                            <div class="recipe-comment-body">
+                                <div class="recipe-comment-header">
+                                    <strong>
+                                        {{ commentaire.utilisateur.username }}
+                                    </strong>
+                                    <time>
+                                        {{ commentaire.date|date:"d/m/Y à H:i" }}
+                                    </time>
+                                </div>
+
+                                <p>
+                                    {{ commentaire.contenu|linebreaksbr }}
+                                </p>
+
+                                {% if commentaire.utilisateur == user %}
+                                    <div class="recipe-comment-actions">
+                                        <a href="{% url 'community:comment_edit' commentaire.pk %}">
+                                            Modifier
+                                        </a>
+                                        <a class="delete-link"
+                                           href="{% url 'community:comment_delete' commentaire.pk %}">
+                                            Supprimer
+                                        </a>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </article>
+                    {% empty %}
+                        <div class="recipe-no-comments">
+                            <span aria-hidden="true">✦</span>
+                            <p>Aucun avis pour le moment.</p>
+                            <small>Soyez le premier à partager votre expérience !</small>
+                        </div>
+                    {% endfor %}
+                </div>
+            </section>
+        </main>
+
+        <!-- Colonne ingrédients -->
+        <aside class="recipe-sidebar">
+            <div class="recipe-ingredients-card">
+                <div class="recipe-ingredients-header">
+                    <span class="recipe-ingredients-icon" aria-hidden="true">✦</span>
+                    <h2>Ingrédients</h2>
+                    <p>Tout ce qu'il vous faut</p>
+                </div>
+
+                <ul class="recipe-ingredients-list">
+                    {% for ligne in recette.lignes_ingredients.all %}
+                        <li>
+                            <span class="ingredient-bullet" aria-hidden="true">◇</span>
+                            <span class="ingredient-name">
+                                {{ ligne.ingredient.nom }}
+                            </span>
+                            <span class="ingredient-quantity">
+                                {{ ligne.quantite|floatformat:"-2" }}
+                                {{ ligne.get_unite_display }}
+                            </span>
+                        </li>
+                    {% empty %}
+                        <li class="ingredient-empty">
+                            Aucun ingrédient renseigné.
+                        </li>
+                    {% endfor %}
+                </ul>
+
+                <div class="recipe-ingredients-footer">
+                    <span aria-hidden="true">❧</span>
+                    Bon appétit !
+                </div>
+            </div>
+
+            <div class="recipe-sidebar-note">
+                <span aria-hidden="true">✦</span>
+                <p>
+                    Les saveurs de Tunisie se transmettent
+                    de génération en génération.
+                </p>
+                <small>تحرحيرة · Made in Tunisia</small>
+            </div>
+        </aside>
+
+    </div>
 </div>
 {% endblock %}

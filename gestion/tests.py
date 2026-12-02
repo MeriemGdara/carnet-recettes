@@ -130,3 +130,53 @@ class ModerationTests(GestionTestCase):
         response = self.client.get(reverse('gestion:comment_list'), {'statut': 'masques'})
         self.assertContains(response, 'Caché')
         self.assertNotContains(response, 'Texte')
+
+class ReferentielTests(GestionTestCase):
+    def test_acces_reserve_au_staff(self):
+        self.client.force_login(self.alice)
+        for nom in ('gestion:categorie_list', 'gestion:ingredient_list'):
+            self.assertEqual(self.client.get(reverse(nom)).status_code, 403)
+
+    def test_creation_ingredient_normalise_le_nom(self):
+        self.client.force_login(self.staff)
+        self.client.post(reverse('gestion:ingredient_create'), {'nom': '  farine '})
+        self.assertTrue(Ingredient.objects.filter(nom='Farine').exists())
+
+    def test_doublon_ingredient_insensible_a_la_casse(self):
+        self.client.force_login(self.staff)
+        response = self.client.post(
+            reverse('gestion:ingredient_create'), {'nom': 'tomate'})
+        self.assertContains(response, 'existe déjà')
+        self.assertEqual(Ingredient.objects.count(), 1)
+
+    def test_modifier_sans_changer_le_nom_est_accepte(self):
+        self.client.force_login(self.staff)
+        url = reverse('gestion:ingredient_update', args=[self.ingredient.pk])
+        response = self.client.post(url, {'nom': 'Tomate'})
+        self.assertEqual(response.status_code, 302)
+
+    def test_categorie_utilisee_ne_peut_pas_etre_supprimee(self):
+        self.client.force_login(self.staff)
+        url = reverse('gestion:categorie_delete', args=[self.categorie.pk])
+        self.client.post(url)
+        self.assertTrue(Categorie.objects.filter(pk=self.categorie.pk).exists())
+
+    def test_categorie_inutilisee_peut_etre_supprimee(self):
+        vide = Categorie.objects.create(nom='Boisson')
+        self.client.force_login(self.staff)
+        self.client.post(reverse('gestion:categorie_delete', args=[vide.pk]))
+        self.assertFalse(Categorie.objects.filter(pk=vide.pk).exists())
+
+    def test_ingredient_utilise_ne_peut_pas_etre_supprime(self):
+        RecetteIngredient.objects.create(
+            recette=self.recette, ingredient=self.ingredient, quantite=1, unite='g')
+        self.client.force_login(self.staff)
+        self.client.post(reverse('gestion:ingredient_delete', args=[self.ingredient.pk]))
+        self.assertTrue(Ingredient.objects.filter(pk=self.ingredient.pk).exists())
+
+    def test_recherche(self):
+        Ingredient.objects.create(nom='Sucre')
+        self.client.force_login(self.staff)
+        response = self.client.get(reverse('gestion:ingredient_list'), {'q': 'suc'})
+        self.assertContains(response, 'Sucre')
+        self.assertNotContains(response, 'Tomate')

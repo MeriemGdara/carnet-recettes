@@ -114,3 +114,11 @@ class StatistiquesTests(TestCase):
         )
         self.client.force_login(admin)
         self.assertEqual(self.client.get(self.url).status_code, 200)
+class AccueilTests(TestCase):
+    def test_accueil_accessible_a_tous(self):
+        response = self.client.get(reverse('recipes:home'))
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'recipes/accueil.html')
+
+    def test_catalogue_est_sur_son_adresse(self):
+        self.assertEqual(reverse('recipes:recipe_list'), '/recettes/')

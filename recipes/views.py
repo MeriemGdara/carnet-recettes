@@ -51,7 +51,9 @@ class RecetteListView(ListView):
         params.pop('page', None)
         context['query_string'] = params.urlencode()
         return context
-
+class AccueilView(TemplateView):
+    template_name = 'recipes/accueil.html'
+    
 class RecetteDetailView(DetailView):
     model = Recette
     template_name = 'recipes/recipe_detail.html'

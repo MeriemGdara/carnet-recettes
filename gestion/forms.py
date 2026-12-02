@@ -1,8 +1,7 @@
 from django import forms
 from django.forms import BaseInlineFormSet, inlineformset_factory
 
-from recipes.models import Etape, Recette, RecetteIngredient
-
+from recipes.models import Categorie, Etape, Ingredient, Recette, RecetteIngredient
 
 class BootstrapFormMixin:
     """Ajoute les classes Bootstrap à tous les champs."""
@@ -73,9 +72,41 @@ class EtapesBaseFormSet(SansDoublonFormSet):
 
 IngredientFormSet = inlineformset_factory(
     Recette, RecetteIngredient, form=LigneIngredientForm,
-    formset=IngredientsBaseFormSet, extra=3, can_delete=True,
+    formset=IngredientsBaseFormSet, extra=1, can_delete=True,
 )
 EtapeFormSet = inlineformset_factory(
     Recette, Etape, form=EtapeForm,
-    formset=EtapesBaseFormSet, extra=3, can_delete=True,
+    formset=EtapesBaseFormSet, extra=1, can_delete=True,
 )
+
+class NomUniqueMixin:
+    """Refuse un nom déjà pris, sans tenir compte de la casse."""
+    message_doublon = "Cet élément existe déjà."
+
+    def clean_nom(self):
+        nom = self.cleaned_data['nom'].strip()
+        doublons = (
+            self._meta.model.objects
+            .filter(nom__iexact=nom)
+            .exclude(pk=self.instance.pk)
+        )
+        if doublons.exists():
+            raise forms.ValidationError(self.message_doublon)
+        return nom
+
+
+class CategorieForm(NomUniqueMixin, BootstrapFormMixin, forms.ModelForm):
+    message_doublon = "Cette catégorie existe déjà."
+
+    class Meta:
+        model = Categorie
+        fields = ('nom', 'description')
+        widgets = {'description': forms.Textarea(attrs={'rows': 3})}
+
+
+class IngredientForm(NomUniqueMixin, BootstrapFormMixin, forms.ModelForm):
+    message_doublon = "Cet ingrédient existe déjà."
+
+    class Meta:
+        model = Ingredient
+        fields = ('nom',)

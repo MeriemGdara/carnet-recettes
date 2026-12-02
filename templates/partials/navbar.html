@@ -1,50 +1,110 @@
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-  <div class="container">
-    <a class="navbar-brand" href="{% url 'recipes:recipe_list' %}"
-      >🍳 Carnet de Recettes</a
-    >
 
-    <ul class="navbar-nav ms-auto flex-row align-items-center gap-3">
-      {% if user.is_authenticated %}
-      <li class="nav-item text-light">👤 {{ user.username }}</li>
-      <li class="nav-item">
-        <a class="nav-link" href="{% url 'community:favorite_list' %}"
-          >♥ Mes favoris</a
-        >
-      </li>
-    {% if user.is_staff %}
-<li class="nav-item">
-        <a class="nav-link" href="{% url 'gestion:recette_list' %}">Recettes</a>
-    </li>
-    <li class="nav-item">
-        <a class="nav-link" href="{% url 'gestion:comment_list' %}">Modération</a>
-    </li>
-    <li class="nav-item">
-        <a class="nav-link" href="{% url 'recipes:stats' %}">Statistiques</a>
-    </li>
-    <li class="nav-item">
-        <a class="nav-link" href="{% url 'admin:index' %}">Administration</a>
-    </li>
-      {% endif %}
+<nav class="navbar navbar-expand-lg recipe-navbar">
+    <div class="container">
 
-      <li class="nav-item">
-        <form method="post" action="{% url 'accounts:logout' %}">
-          {% csrf_token %}
-          <button type="submit" class="btn btn-outline-light btn-sm">
-            Déconnexion
-          </button>
-        </form>
-      </li>
-      {% else %}
-      <li class="nav-item">
-        <a class="nav-link" href="{% url 'accounts:login' %}">Connexion</a>
-      </li>
-      <li class="nav-item">
-        <a class="btn btn-light btn-sm" href="{% url 'accounts:register' %}"
-          >Inscription</a
-        >
-      </li>
-      {% endif %}
-    </ul>
-  </div>
+        <!-- Logo -->
+        <a class="navbar-brand recipe-brand"
+           href="{% url 'recipes:home' %}">
+            <span class="brand-text" lang="ar" dir="rtl">تحرحيرة</span>
+            <span class="brand-tagline">MADE IN TUNISIA</span>
+        </a>
+
+        <!-- Mobile menu button -->
+        <button class="navbar-toggler recipe-toggler"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#recipeNavbar"
+                aria-controls="recipeNavbar"
+                aria-expanded="false"
+                aria-label="Ouvrir le menu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <!-- Navigation links -->
+        <div class="collapse navbar-collapse" id="recipeNavbar">
+
+            <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
+
+                {% if user.is_authenticated %}
+
+                    <li class="nav-item">
+                        <a class="nav-link recipe-link"
+                           href="{% url 'recipes:recipe_list' %}">
+                            Recettes
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link recipe-link"
+                           href="{% url 'community:favorite_list' %}">
+                            <span class="nav-heart" aria-hidden="true">♥</span>
+                            Mes favoris
+                        </a>
+                    </li>
+
+                    {% if user.is_staff %}
+                        <li class="nav-item">
+                            <a class="nav-link recipe-link"
+                               href="{% url 'gestion:recette_list' %}">
+                                Catalogue
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link recipe-link"
+                               href="{% url 'gestion:comment_list' %}">
+                                Avis
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link recipe-link"
+                               href="{% url 'recipes:stats' %}">
+                                Statistiques
+                            </a>
+                        </li>
+                    {% endif %}
+
+                    <li class="nav-item recipe-user">
+                        <span class="user-avatar" aria-hidden="true">
+                            {{ user.username|first|upper }}
+                        </span>
+                        <span class="user-name">
+                            {{ user.username }}
+                        </span>
+                    </li>
+
+                    <li class="nav-item">
+                        <form method="post"
+                              action="{% url 'accounts:logout' %}"
+                              class="logout-form">
+                            {% csrf_token %}
+                            <button type="submit" class="logout-button">
+                                Déconnexion
+                            </button>
+                        </form>
+                    </li>
+
+                {% else %}
+
+                    <li class="nav-item">
+                        <a class="nav-link recipe-link"
+                           href="{% url 'accounts:login' %}">
+                            Connexion
+                        </a>
+                    </li>
+
+                    <li class="nav-item ms-lg-2">
+                        <a class="register-button"
+                           href="{% url 'accounts:register' %}">
+                            Créer un compte
+                            <span aria-hidden="true">←</span>
+                        </a>
+                    </li>
+
+                {% endif %}
+
+            </ul>
+        </div>
+    </div>
 </nav>

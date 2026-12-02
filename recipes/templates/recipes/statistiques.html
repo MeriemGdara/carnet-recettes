@@ -1,70 +1,140 @@
-{% extends 'base.html' %}
 
-{% block title %}Statistiques{% endblock %}
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Statistiques | تحرحيرة{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/stats.css' %}">
+{% endblock %}
 
 {% block content %}
-<h1 class="mb-4">📊 Statistiques</h1>
+<div class="stats-page">
 
-<div class="row mb-4">
-    {% for label, valeur in totaux %}
-    <div class="col-6 col-md-3 mb-3">
-        <div class="card text-center shadow-sm">
-            <div class="card-body">
-                <div class="display-6 fw-bold">{{ valeur }}</div>
-                <div class="text-muted small">{{ label }}</div>
-            </div>
+    <!-- En-tête -->
+    <header class="stats-header">
+        <div>
+            <span class="stats-eyebrow">تحرحيرة · Tableau de bord</span>
+            <h1>Statistiques</h1>
+            <p>Découvrez les recettes préférées de notre communauté.</p>
         </div>
-    </div>
-    {% endfor %}
-</div>
 
-<div class="row">
-    <div class="col-md-4 mb-4">
-        <div class="card shadow-sm h-100">
-            <div class="card-header fw-bold">♥ Les plus mises en favoris</div>
-            <ul class="list-group list-group-flush">
-                {% for r in top_favoris %}
-                <li class="list-group-item d-flex justify-content-between">
-                    <a href="{% url 'recipes:recipe_detail' r.pk %}">{{ r.titre }}</a>
-                    <span class="badge bg-danger">{{ r.nb_favoris }}</span>
-                </li>
-                {% empty %}
-                <li class="list-group-item text-muted">Aucune donnée.</li>
-                {% endfor %}
-            </ul>
+        <div class="stats-header-icon" aria-hidden="true">📊</div>
+    </header>
+
+    <!-- Indicateurs principaux -->
+    <section class="stats-totals" aria-label="Indicateurs principaux">
+        {% for label, valeur in totaux %}
+        <article class="stat-card">
+            <div class="stat-card-decoration"></div>
+            <div class="stat-value">{{ valeur }}</div>
+            <div class="stat-label">{{ label }}</div>
+        </article>
+        {% empty %}
+        <p class="stats-empty">Aucune statistique disponible pour le moment.</p>
+        {% endfor %}
+    </section>
+
+    <!-- Classements -->
+    <section class="stats-section">
+        <div class="stats-section-heading">
+            <span class="stats-section-line"></span>
+            <h2>Les tendances de la communauté</h2>
         </div>
+
+        <div class="stats-grid">
+
+            <!-- Recettes favorites -->
+            <article class="stats-panel">
+                <div class="stats-panel-header">
+                    <div class="stats-panel-icon favorite-icon">♥</div>
+                    <div>
+                        <h3>Les plus populaires</h3>
+                        <p>Les recettes les plus ajoutées aux favoris</p>
+                    </div>
+                </div>
+
+                <ol class="stats-ranking">
+                    {% for r in top_favoris %}
+                    <li class="stats-ranking-item">
+                        <span class="ranking-number">{{ forloop.counter }}</span>
+                        <a class="ranking-title"
+                           href="{% url 'recipes:recipe_detail' r.pk %}">
+                            {{ r.titre }}
+                        </a>
+                        <span class="ranking-count favorite-count">
+                            {{ r.nb_favoris }}
+                        </span>
+                    </li>
+                    {% empty %}
+                    <li class="stats-empty">Aucune donnée disponible.</li>
+                    {% endfor %}
+                </ol>
+            </article>
+
+            <!-- Recettes commentées -->
+            <article class="stats-panel">
+                <div class="stats-panel-header">
+                    <div class="stats-panel-icon comment-icon">“</div>
+                    <div>
+                        <h3>Les plus commentées</h3>
+                        <p>Les recettes qui font parler</p>
+                    </div>
+                </div>
+
+                <ol class="stats-ranking">
+                    {% for r in top_commentees %}
+                    <li class="stats-ranking-item">
+                        <span class="ranking-number">{{ forloop.counter }}</span>
+                        <a class="ranking-title"
+                           href="{% url 'recipes:recipe_detail' r.pk %}">
+                            {{ r.titre }}
+                        </a>
+                        <span class="ranking-count comment-count">
+                            {{ r.nb_commentaires }}
+                        </span>
+                    </li>
+                    {% empty %}
+                    <li class="stats-empty">Aucune donnée disponible.</li>
+                    {% endfor %}
+                </ol>
+            </article>
+
+            <!-- Catégories -->
+            <article class="stats-panel">
+                <div class="stats-panel-header">
+                    <div class="stats-panel-icon category-icon">▦</div>
+                    <div>
+                        <h3>Nos catégories</h3>
+                        <p>Répartition des recettes</p>
+                    </div>
+                </div>
+
+                <ul class="stats-ranking category-ranking">
+                    {% for c in categories %}
+                    <li class="stats-ranking-item">
+                        <span class="category-marker"></span>
+                        <span class="ranking-title">{{ c.nom }}</span>
+                        <span class="ranking-count category-count">
+                            {{ c.nb_recettes }}
+                        </span>
+                    </li>
+                    {% empty %}
+                    <li class="stats-empty">Aucune catégorie disponible.</li>
+                    {% endfor %}
+                </ul>
+            </article>
+
+        </div>
+    </section>
+
+    <!-- Retour à la liste -->
+    <div class="stats-footer">
+        <a href="{% url 'recipes:recipe_list' %}" class="stats-back-link">
+            <span aria-hidden="true">←</span>
+            Découvrir toutes les recettes
+        </a>
     </div>
 
-    <div class="col-md-4 mb-4">
-        <div class="card shadow-sm h-100">
-            <div class="card-header fw-bold">💬 Les plus commentées</div>
-            <ul class="list-group list-group-flush">
-                {% for r in top_commentees %}
-                <li class="list-group-item d-flex justify-content-between">
-                    <a href="{% url 'recipes:recipe_detail' r.pk %}">{{ r.titre }}</a>
-                    <span class="badge bg-dark">{{ r.nb_commentaires }}</span>
-                </li>
-                {% empty %}
-                <li class="list-group-item text-muted">Aucune donnée.</li>
-                {% endfor %}
-            </ul>
-        </div>
-    </div>
-
-    <div class="col-md-4 mb-4">
-        <div class="card shadow-sm h-100">
-            <div class="card-header fw-bold">🗂 Recettes par catégorie</div>
-            <ul class="list-group list-group-flush">
-                {% for c in categories %}
-                <li class="list-group-item d-flex justify-content-between">
-                    {{ c.nom }}
-                    <span class="badge bg-secondary">{{ c.nb_recettes }}</span>
-                </li>
-                {% empty %}
-                <li class="list-group-item text-muted">Aucune catégorie.</li>
-                {% endfor %}
-            </ul>
-        </div>
-    </div>
 </div>
 {% endblock %}

@@ -1,57 +1,173 @@
-{% extends 'base.html' %}
 
-{% block title %}Modération des commentaires{% endblock %}
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Modération des commentaires | تحرحيرة{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/comment-moderation.css' %}">
+{% endblock %}
 
 {% block content %}
-<h1 class="mb-3">Modération des commentaires</h1>
+<div class="moderation-page">
 
-<ul class="nav nav-pills mb-4">
-    <li class="nav-item"><a class="nav-link {% if not statut %}active{% endif %}" href="?">Tous</a></li>
-    <li class="nav-item"><a class="nav-link {% if statut == 'visibles' %}active{% endif %}" href="?statut=visibles">Visibles</a></li>
-    <li class="nav-item"><a class="nav-link {% if statut == 'masques' %}active{% endif %}" href="?statut=masques">Masqués</a></li>
-</ul>
+    <!-- En-tête -->
+    <header class="moderation-header">
+        <div>
+            <span class="moderation-eyebrow">تحرحيرة · Administration</span>
+            <h1>Modération des commentaires</h1>
+            <p>Consultez et gérez les commentaires publiés par la communauté.</p>
+        </div>
 
-{% for c in commentaires %}
-<div class="card mb-2 shadow-sm {% if not c.visible %}border-warning{% endif %}">
-    <div class="card-body py-2">
-        <div class="d-flex justify-content-between">
-            <div>
-                <strong>{{ c.utilisateur.username }}</strong> sur
-                <a href="{% url 'recipes:recipe_detail' c.recette_id %}">{{ c.recette.titre }}</a>
-                {% if not c.visible %}<span class="badge bg-warning text-dark ms-2">Masqué</span>{% endif %}
+        <div class="moderation-header-icon" aria-hidden="true">☷</div>
+    </header>
+
+    <!-- Filtres -->
+    <nav class="moderation-filters" aria-label="Filtrer les commentaires">
+        <a class="moderation-filter {% if not statut %}active{% endif %}"
+           href="?">
+            Tous
+        </a>
+
+        <a class="moderation-filter {% if statut == 'visibles' %}active{% endif %}"
+           href="?statut=visibles">
+            <span class="filter-dot visible-dot"></span>
+            Visibles
+        </a>
+
+        <a class="moderation-filter {% if statut == 'masques' %}active{% endif %}"
+           href="?statut=masques">
+            <span class="filter-dot hidden-dot"></span>
+            Masqués
+        </a>
+    </nav>
+
+    <!-- Liste des commentaires -->
+    <section class="moderation-list" aria-label="Liste des commentaires">
+
+        {% for c in commentaires %}
+        <article class="moderation-card {% if not c.visible %}is-hidden{% endif %}">
+
+            <div class="moderation-card-top">
+                <div class="comment-author">
+                    <div class="author-avatar" aria-hidden="true">
+                        {{ c.utilisateur.username|first|upper }}
+                    </div>
+
+                    <div class="author-details">
+                        <div class="author-name">
+                            {{ c.utilisateur.username }}
+
+                            {% if not c.visible %}
+                            <span class="moderation-status status-hidden">
+                                Masqué
+                            </span>
+                            {% else %}
+                            <span class="moderation-status status-visible">
+                                Visible
+                            </span>
+                            {% endif %}
+                        </div>
+
+                        <div class="comment-date">
+                            {{ c.date|date:"d/m/Y à H:i" }}
+                        </div>
+                    </div>
+                </div>
+
+                <a class="comment-recipe-link"
+                   href="{% url 'recipes:recipe_detail' c.recette_id %}">
+                    <span class="recipe-link-label">Recette concernée</span>
+                    <span class="recipe-link-title">{{ c.recette.titre }}</span>
+                    <span class="recipe-link-arrow" aria-hidden="true">↗</span>
+                </a>
             </div>
-            <small class="text-muted">{{ c.date|date:"d/m/Y H:i" }}</small>
-        </div>
-        <p class="my-2">{{ c.contenu|linebreaksbr }}</p>
-        <div class="d-flex gap-2">
-            <form method="post" action="{% url 'gestion:comment_toggle' c.pk %}">
-                {% csrf_token %}
-                <input type="hidden" name="next" value="{{ request.get_full_path }}">
-                <button class="btn btn-sm btn-outline-secondary">{% if c.visible %}Masquer{% else %}Réafficher{% endif %}</button>
-            </form>
-            <form method="post" action="{% url 'gestion:comment_delete' c.pk %}"
-                  onsubmit="return confirm('Supprimer définitivement ce commentaire ?');">
-                {% csrf_token %}
-                <button class="btn btn-sm btn-outline-danger">Supprimer</button>
-            </form>
-        </div>
-    </div>
-</div>
-{% empty %}
-    <p class="text-muted">Aucun commentaire.</p>
-{% endfor %}
 
-{% if is_paginated %}
-<nav>
-    <ul class="pagination justify-content-center">
+            <div class="moderation-comment-content">
+                {{ c.contenu|linebreaksbr }}
+            </div>
+
+            <div class="moderation-card-footer">
+                <span class="moderation-reference">
+                    Commentaire #{{ c.pk }}
+                </span>
+
+                <div class="moderation-actions">
+                    <form method="post"
+                          action="{% url 'gestion:comment_toggle' c.pk %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="next"
+                               value="{{ request.get_full_path }}">
+
+                        <button type="submit"
+                                class="moderation-button {% if c.visible %}button-hide{% else %}button-show{% endif %}">
+                            {% if c.visible %}
+                                Masquer le commentaire
+                            {% else %}
+                                Réafficher le commentaire
+                            {% endif %}
+                        </button>
+                    </form>
+
+                    <form method="post"
+                          action="{% url 'gestion:comment_delete' c.pk %}"
+                          onsubmit="return confirm('Supprimer définitivement ce commentaire ? Cette action est irréversible.');">
+                        {% csrf_token %}
+
+                        <button type="submit"
+                                class="moderation-button button-delete">
+                            Supprimer
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+        </article>
+
+        {% empty %}
+        <div class="moderation-empty">
+            <div class="empty-icon" aria-hidden="true">☷</div>
+            <h2>Aucun commentaire</h2>
+            <p>
+                {% if statut == 'visibles' %}
+                    Aucun commentaire visible pour le moment.
+                {% elif statut == 'masques' %}
+                    Aucun commentaire masqué pour le moment.
+                {% else %}
+                    Les commentaires de la communauté apparaîtront ici.
+                {% endif %}
+            </p>
+        </div>
+        {% endfor %}
+
+    </section>
+
+    <!-- Pagination -->
+    {% if is_paginated %}
+    <nav class="moderation-pagination" aria-label="Pagination des commentaires">
         {% if page_obj.has_previous %}
-            <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if statut %}&statut={{ statut }}{% endif %}">Précédent</a></li>
+        <a class="pagination-button"
+           href="?page={{ page_obj.previous_page_number }}{% if statut %}&statut={{ statut }}{% endif %}">
+            ← Précédent
+        </a>
+        {% else %}
+        <span class="pagination-button disabled">← Précédent</span>
         {% endif %}
-        <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} sur {{ page_obj.paginator.num_pages }}</span></li>
+
+        <span class="pagination-current">
+            Page {{ page_obj.number }} sur {{ page_obj.paginator.num_pages }}
+        </span>
+
         {% if page_obj.has_next %}
-            <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}{% if statut %}&statut={{ statut }}{% endif %}">Suivant</a></li>
+        <a class="pagination-button"
+           href="?page={{ page_obj.next_page_number }}{% if statut %}&statut={{ statut }}{% endif %}">
+            Suivant →
+        </a>
+        {% else %}
+        <span class="pagination-button disabled">Suivant →</span>
         {% endif %}
-    </ul>
-</nav>
-{% endif %}
+    </nav>
+    {% endif %}
+
+</div>
 {% endblock %}

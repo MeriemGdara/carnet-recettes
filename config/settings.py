@@ -139,5 +139,5 @@ MAILERS = {
 #Redirections d’authentification
 LOGIN_URL = 'accounts:login'
 LOGIN_REDIRECT_URL = 'recipes:recipe_list'
-LOGOUT_REDIRECT_URL = 'recipes:recipe_list'
+LOGOUT_REDIRECT_URL = 'recipes:home'
 MESSAGE_TAGS = {message_constants.ERROR: 'danger'}

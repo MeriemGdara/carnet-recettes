@@ -1,26 +1,89 @@
+
 {% extends 'base.html' %}
 
-{% block title %}Créer un compte{% endblock %}
+{% block title %}Créer un compte | تحرحيرة{% endblock %}
 
 {% block content %}
-<div class="row justify-content-center">
-    <div class="col-md-6">
-        <div class="card shadow-sm">
-            <div class="card-body p-4">
-                <h1 class="h3 mb-4">Créer un compte</h1>
+<div class="auth-page auth-page-plain">
+    <div class="auth-container">
+        <div class="auth-card auth-register-card">
 
-                <form method="post">
-                    {% csrf_token %}
-                    {{ form.as_p }}
-                    <button type="submit" class="btn btn-dark w-100">S'inscrire</button>
-                </form>
+            <div class="auth-brand">
+                <p class="auth-brand-name" lang="ar" dir="rtl">
+                    تحرحيرة
+                </p>
+                <span class="auth-brand-tagline">MADE IN TUNISIA</span>
+            </div>
 
-                <p class="mt-3 mb-0 text-center">
-                    Déjà inscrit ?
-                    <a href="{% url 'accounts:login' %}">Se connecter</a>
+            <div class="auth-divider">
+                <span></span>
+                <span class="auth-divider-star">✦</span>
+                <span></span>
+            </div>
+
+            <div class="auth-heading">
+                <h1>Rejoignez notre table</h1>
+                <p>
+                    Créez votre compte et partagez votre amour
+                    pour la cuisine tunisienne.
                 </p>
             </div>
+
+            <form method="post" class="auth-form">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="auth-errors">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                {% for field in form %}
+                    <div class="auth-field">
+                        <label for="{{ field.id_for_label }}">
+                            {{ field.label }}
+                        </label>
+
+                        {{ field }}
+
+                        {% if field.help_text %}
+                            <small class="auth-help">
+                                {{ field.help_text|safe }}
+                            </small>
+                        {% endif %}
+
+                        {% if field.errors %}
+                            <div class="auth-field-error">
+                                {{ field.errors }}
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+
+                <button type="submit" class="auth-submit">
+                    Créer mon compte
+                    <span aria-hidden="true">←</span>
+                </button>
+            </form>
+
+            <p class="auth-register">
+                Déjà inscrit ?
+                <a href="{% url 'accounts:login' %}">
+                    Se connecter
+                </a>
+            </p>
+
+            <div class="auth-footer">
+                <span class="auth-footer-line"></span>
+                <p>Un héritage, mille saveurs.</p>
+                <span class="auth-footer-line"></span>
+            </div>
+
         </div>
+
+        <p class="auth-copyright">
+            تحرحيرة · La cuisine tunisienne à partager
+        </p>
     </div>
 </div>
 {% endblock %}

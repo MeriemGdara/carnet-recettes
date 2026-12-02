@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Accueil · Carnet de Recettes{% endblock %}
+
+{% block extra_head %}
+<style>
+    body {
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+    }
+        .hero {
+        flex: 1;
+        min-height: 300px;
+        background-image: url('{% static "images/accueil.jpg" %}');
+        background-size: cover;
+        background-position: center 40%;
+        background-repeat: no-repeat;
+    }
+</style>
+{% endblock %}
+
+{% block page %}
+<div class="hero" role="img" aria-label="Photo de bienvenue du Carnet de Recettes"></div>
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+
+{% block title %}Gestion : {{ nom_pluriel }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="mb-0 text-capitalize">{{ nom_pluriel }}</h1>
+    <a href="{% url url_create %}" class="btn btn-dark btn-sm">+ Ajouter</a>
+</div>
+
+<ul class="nav nav-pills mb-3">
+    <li class="nav-item"><a class="nav-link" href="{% url 'gestion:recette_list' %}">Recettes</a></li>
+    <li class="nav-item"><a class="nav-link {% if section == 'categorie' %}active{% endif %}" href="{% url 'gestion:categorie_list' %}">Catégories</a></li>
+    <li class="nav-item"><a class="nav-link {% if section == 'ingredient' %}active{% endif %}" href="{% url 'gestion:ingredient_list' %}">Ingrédients</a></li>
+</ul>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-6">
+        <input type="text" name="q" value="{{ q }}" class="form-control"
+               placeholder="Rechercher...">
+    </div>
+    <div class="col-auto">
+        <button class="btn btn-outline-dark">Rechercher</button>
+        {% if q %}<a href="{% url url_list %}" class="btn btn-link">Réinitialiser</a>{% endif %}
+    </div>
+</form>
+
+<div class="table-responsive">
+<table class="table table-hover align-middle bg-white shadow-sm">
+    <thead class="table-light">
+        <tr>
+            <th>Nom</th>
+            {% if avec_description %}<th>Description</th>{% endif %}
+            <th class="text-center">Recettes</th>
+            <th class="text-end">Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for objet in objets %}
+        <tr>
+            <td>{{ objet.nom }}</td>
+            {% if avec_description %}
+                <td class="text-muted">{{ objet.description|truncatewords:12 }}</td>
+            {% endif %}
+            <td class="text-center"><span class="badge bg-secondary">{{ objet.nb_recettes }}</span></td>
+            <td class="text-end">
+                <a href="{% url url_update objet.pk %}" class="btn btn-sm btn-outline-dark">Modifier</a>
+                {% if objet.nb_recettes %}
+                    <span title="Utilisé par des recettes : suppression impossible">
+                        <button class="btn btn-sm btn-outline-danger" disabled>Supprimer</button>
+                    </span>
+                {% else %}
+                    <a href="{% url url_delete objet.pk %}" class="btn btn-sm btn-outline-danger">Supprimer</a>
+                {% endif %}
+            </td>
+        </tr>
+    {% empty %}
+        <tr><td colspan="4" class="text-center text-muted py-4">Aucun résultat.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+
+{% include 'partials/pagination.html' %}
+{% endblock %}
