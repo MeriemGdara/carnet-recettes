@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+
+{% block title %}Supprimer la recette{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <h1 class="h3 mb-3">Supprimer « {{ object.titre }} » ?</h1>
+        <div class="alert alert-warning">
+            Cette action est définitive : les ingrédients, étapes, commentaires et favoris
+            liés à cette recette seront aussi supprimés. Pour la cacher sans la perdre,
+            utilisez plutôt <strong>Dépublier</strong>.
+        </div>
+        <form method="post">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">Oui, supprimer</button>
+            <a href="{% url 'gestion:recette_list' %}" class="btn btn-link">Annuler</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

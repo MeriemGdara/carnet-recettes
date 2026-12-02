@@ -12,6 +12,7 @@ urlpatterns = [
     path('comptes/', include('accounts.urls')),
     path('communaute/', include('community.urls')),
     path('', include('recipes.urls')),
+    path('gestion/', include('gestion.urls')),
 ]
 
 if settings.DEBUG:

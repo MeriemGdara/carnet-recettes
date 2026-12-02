@@ -13,12 +13,18 @@
         >
       </li>
     {% if user.is_staff %}
-      <li class="nav-item">
+<li class="nav-item">
+        <a class="nav-link" href="{% url 'gestion:recette_list' %}">Recettes</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" href="{% url 'gestion:comment_list' %}">Modération</a>
+    </li>
+    <li class="nav-item">
         <a class="nav-link" href="{% url 'recipes:stats' %}">Statistiques</a>
-      </li>
-      <li class="nav-item">
+    </li>
+    <li class="nav-item">
         <a class="nav-link" href="{% url 'admin:index' %}">Administration</a>
-      </li>
+    </li>
       {% endif %}
 
       <li class="nav-item">
